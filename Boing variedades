@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boing Variedades - Catálogo</title>
+    <style>
+        :root {
+            --primary: #ff6b6b;
+            --secondary: #4ecdc4;
+            --dark: #292f36;
+            --light: #f7fff7;
+            --accent: #ffe66d;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: var(--dark);
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+        
+        .admin-panel {
+            background-color: white;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .admin-panel h2 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 0.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #ff5252;
+        }
+        
+        .catalog {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .product-card {
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .product-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        
+        .product-info {
+            padding: 1rem;
+        }
+        
+        .product-name {
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        
+        .product-price {
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .product-description {
+            color: #666;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+        
+        .like-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #ddd;
+            transition: color 0.3s;
+        }
+        
+        .like-btn.liked {
+            color: var(--primary);
+        }
+        
+        .contact-btn {
+            background-color: var(--secondary);
+            width: 100%;
+            margin-top: 0.5rem;
+        }
+        
+        .contact-btn:hover {
+            background-color: #3db8af;
+        }
+        
+        .phone-info {
+            background-color: var(--accent);
+            padding: 1rem;
+            text-align: center;
+            margin-top: 2rem;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .tab {
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tab.active {
+            border-bottom: 3px solid var(--primary);
+            font-weight: bold;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @media (max-width: 768px) {
+            .catalog {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Boing Variedades</h1>
+        <p>Tu catálogo de ropa favorito</p>
+    </header>
+    
+    <div class="container">
+        <div class="tabs">
+            <div class="tab active" data-tab="catalog">Catálogo</div>
+            <div class="tab" data-tab="admin">Panel de Control</div>
+        </div>
+        
+        <div class="tab-content active" id="catalog-tab">
+            <div class="catalog" id="product-catalog">
+                <!-- Los productos se cargarán aquí dinámicamente -->
+            </div>
+            
+            <div class="phone-info">
+                <p>¿Te gustó algún producto? ¡Contáctanos!</p>
+                <p id="phone-number">+1 234 567 890</p>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="admin-tab">
+            <div class="admin-panel">
+                <h2>Panel de Control</h2>
+                
+                <div class="form-group">
+                    <label for="admin-phone">Número de Teléfono:</label>
+                    <input type="text" id="admin-phone" placeholder="Ej: +1 234 567 890">
+                    <button id="save-phone">Guardar Número</button>
+                </div>
+                
+                <h3>Agregar Nuevo Producto</h3>
+                <div class="form-group">
+                    <label for="product-name">Nombre del Producto:</label>
+                    <input type="text" id="product-name" placeholder="Ej: Camiseta Azul">
+                </div>
+                
+                <div class="form-group">
+                    <label for="product-price">Precio:</label>
+                    <input type="number" id="product-price" placeholder="Ej: 25.99">
+                </div>
+                
+                <div class="form-group">
+                    <label for="product-description">Descripción:</label>
+                    <textarea id="product-description" placeholder="Descripción del producto"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="product-image">Imagen (URL):</label>
+                    <input type="text" id="product-image" placeholder="https://ejemplo.com/imagen.jpg">
+                </div>
+                
+                <button id="add-product">Agregar Producto</button>
+                
+                <h3>Productos Existentes</h3>
+                <div id="existing-products">
+                    <!-- Los productos existentes se cargarán aquí -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Datos iniciales de ejemplo
+        let products = [
+            {
+                id: 1,
+                name: "Camiseta Básica",
+                price: 15.99,
+                description: "Camiseta de algodón 100% en varios colores",
+                image: "https://via.placeholder.com/300x300/ff6b6b/ffffff?text=Camiseta",
+                likes: 0
+            },
+            {
+                id: 2,
+                name: "Jeans Clásicos",
+                price: 39.99,
+                description: "Jeans de corte recto, color azul oscuro",
+                image: "https://via.placeholder.com/300x300/4ecdc4/ffffff?text=Jeans",
+                likes: 0
+            },
+            {
+                id: 3,
+                name: "Vestido Floral",
+                price: 45.99,
+                description: "Vestido veraniego con estampado floral",
+                image: "https://via.placeholder.com/300x300/ffe66d/333333?text=Vestido",
+                likes: 0
+            }
+        ];
+        
+        let phoneNumber = "+1 234 567 890";
+        
+        // Cargar datos desde localStorage si existen
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedProducts = localStorage.getItem('boingProducts');
+            const savedPhone = localStorage.getItem('boingPhone');
+            
+            if (savedProducts) {
+                products = JSON.parse(savedProducts);
+            }
+            
+            if (savedPhone) {
+                phoneNumber = savedPhone;
+                document.getElementById('phone-number').textContent = phoneNumber;
+                document.getElementById('admin-phone').value = phoneNumber;
+            }
+            
+            renderCatalog();
+            renderExistingProducts();
+            setupTabs();
+        });
+        
+        // Funcionalidad de pestañas
+        function setupTabs() {
+            const tabs = document.querySelectorAll('.tab');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // Remover clase active de todas las pestañas y contenidos
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    
+                    // Agregar clase active a la pestaña y contenido seleccionados
+                    this.classList.add('active');
+                    document.getElementById(`${tabId}-tab`).classList.add('active');
+                });
+            });
+        }
+        
+        // Renderizar catálogo
+        function renderCatalog() {
+            const catalog = document.getElementById('product-catalog');
+            catalog.innerHTML = '';
+            
+            products.forEach(product => {
+                const productCard = document.createElement('div');
+                productCard.className = 'product-card';
+                productCard.innerHTML = `
+                    <img src="${product.image}" alt="${product.name}" class="product-image">
+                    <div class="product-info">
+                        <div class="product-name">${product.name}</div>
+                        <div class="product-price">$${product.price.toFixed(2)}</div>
+                        <div class="product-description">${product.description}</div>
+                        <button class="like-btn ${product.likes > 0 ? 'liked' : ''}" data-id="${product.id}">♥ ${product.likes}</button>
+                        <button class="contact-btn" onclick="contactAboutProduct('${product.name}')">Me interesa</button>
+                    </div>
+                `;
+                catalog.appendChild(productCard);
+            });
+            
+            // Agregar event listeners a los botones de like
+            document.querySelectorAll('.like-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const productId = parseInt(this.getAttribute('data-id'));
+                    likeProduct(productId);
+                });
+            });
+        }
+        
+        // Renderizar productos existentes en el panel de admin
+        function renderExistingProducts() {
+            const existingProducts = document.getElementById('existing-products');
+            existingProducts.innerHTML = '';
+            
+            products.forEach(product => {
+                const productItem = document.createElement('div');
+                productItem.className = 'product-item';
+                productItem.style.border = '1px solid #ddd';
+                productItem.style.padding = '1rem';
+                productItem.style.marginBottom = '1rem';
+                productItem.style.borderRadius = '4px';
+                
+                productItem.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <strong>${product.name}</strong> - $${product.price.toFixed(2)}
+                            <br>
+                            <small>${product.description}</small>
+                            <br>
+                            <small>Likes: ${product.likes}</small>
+                        </div>
+                        <div>
+                            <button class="edit-product" data-id="${product.id}">Editar</button>
+                            <button class="delete-product" data-id="${product.id}" style="background-color: #ff5252;">Eliminar</button>
+                        </div>
+                    </div>
+                `;
+                
+                existingProducts.appendChild(productItem);
+            });
+            
+            // Agregar event listeners a los botones de editar y eliminar
+            document.querySelectorAll('.edit-product').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const productId = parseInt(this.getAttribute('data-id'));
+                    editProduct(productId);
+                });
+            });
+            
+            document.querySelectorAll('.delete-product').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const productId = parseInt(this.getAttribute('data-id'));
+                    deleteProduct(productId);
+                });
+            });
+        }
+        
+        // Función para dar like a un producto
+        function likeProduct(productId) {
+            const product = products.find(p => p.id === productId);
+            if (product) {
+                product.likes += 1;
+                localStorage.setItem('boingProducts', JSON.stringify(products));
+                renderCatalog();
+            }
+        }
+        
+        // Función para contactar sobre un producto
+        function contactAboutProduct(productName) {
+            const message = `Hola, me interesa el producto: ${productName}. ¿Podrían darme más información?`;
+            const encodedMessage = encodeURIComponent(message);
+            window.open(`https://wa.me/${phoneNumber.replace(/\D/g, '')}?text=${encodedMessage}`, '_blank');
+        }
+        
+        // Función para guardar el número de teléfono
+        document.getElementById('save-phone').addEventListener('click', function() {
+            const newPhone = document.getElementById('admin-phone').value;
+            if (newPhone) {
+                phoneNumber = newPhone;
+                localStorage.setItem('boingPhone', phoneNumber);
+                document.getElementById('phone-number').textContent = phoneNumber;
+                alert('Número de teléfono guardado correctamente');
+            } else {
+                alert('Por favor ingresa un número de teléfono válido');
+            }
+        });
+        
+        // Función para agregar un nuevo producto
+        document.getElementById('add-product').addEventListener('click', function() {
+            const name = document.getElementById('product-name').value;
+            const price = parseFloat(document.getElementById('product-price').value);
+            const description = document.getElementById('product-description').value;
+            const image = document.getElementById('product-image').value;
+            
+            if (name && price && description && image) {
+                const newProduct = {
+                    id: products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1,
+                    name,
+                    price,
+                    description,
+                    image,
+                    likes: 0
+                };
+                
+                products.push(newProduct);
+                localStorage.setItem('boingProducts', JSON.stringify(products));
+                
+                // Limpiar formulario
+                document.getElementById('product-name').value = '';
+                document.getElementById('product-price').value = '';
+                document.getElementById('product-description').value = '';
+                document.getElementById('product-image').value = '';
+                
+                renderCatalog();
+                renderExistingProducts();
+                
+                alert('Producto agregado correctamente');
+            } else {
+                alert('Por favor completa todos los campos');
+            }
+        });
+        
+        // Función para editar un producto
+        function editProduct(productId) {
+            const product = products.find(p => p.id === productId);
+            if (product) {
+                const newName = prompt('Nuevo nombre:', product.name);
+                if (newName !== null) product.name = newName;
+                
+                const newPrice = prompt('Nuevo precio:', product.price);
+                if (newPrice !== null) product.price = parseFloat(newPrice);
+                
+                const newDescription = prompt('Nueva descripción:', product.description);
+                if (newDescription !== null) product.description = newDescription;
+                
+                const newImage = prompt('Nueva imagen (URL):', product.image);
+                if (newImage !== null) product.image = newImage;
+                
+                localStorage.setItem('boingProducts', JSON.stringify(products));
+                renderCatalog();
+                renderExistingProducts();
+            }
+        }
+        
+        // Función para eliminar un producto
+        function deleteProduct(productId) {
+            if (confirm('¿Estás seguro de que quieres eliminar este producto?')) {
+                products = products.filter(p => p.id !== productId);
+                localStorage.setItem('boingProducts', JSON.stringify(products));
+                renderCatalog();
+                renderExistingProducts();
+            }
+        }
+    </script>
+</body>
+</html>
